@@ -151,9 +151,9 @@ proxy.ts        route protection (runs before pages load)
 
 ## Links
 
-- GitHub repository: _to be added_
+- GitHub repository: https://github.com/saimcyber/preptrack-fullstack
 - Video demo: _to be added (Google Drive, anyone with the link can view)_
-- Live deployment (Vercel): _to be added_
+- Live deployment (Vercel): https://preptrack-fullstack.vercel.app
 
 ## AI tools used
 
