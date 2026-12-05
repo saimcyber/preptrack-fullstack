@@ -1,0 +1,116 @@
+// PrepTrack database schema (MongoDB)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  INTERVIEWER
+}
+
+enum Difficulty {
+  Easy
+  Medium
+  Hard
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  email      String    @unique
+  password   String // bcrypt hash, never plain text
+  role       Role      @default(USER)
+  createdAt  DateTime  @default(now())
+  solved     Solved[]
+  bookings   Booking[] @relation("UserBookings")
+  interviews Booking[] @relation("InterviewerBookings")
+}
+
+// one topic has many problems
+model Topic {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String    @unique
+  name        String
+  description String
+  icon        String
+  problems    Problem[]
+  bookings    Booking[]
+}
+
+// examples are stored inside the problem document
+type Example {
+  input       String
+  output      String
+  explanation String?
+}
+
+model Problem {
+  id               String     @id @default(auto()) @map("_id") @db.ObjectId
+  slug             String     @unique
+  title            String
+  difficulty       Difficulty
+  summary          String
+  description      String
+  examples         Example[]
+  constraints      String[]
+  hints            String[]
+  estimatedMinutes Int
+  createdAt        DateTime   @default(now())
+  topicId          String     @db.ObjectId
+  topic            Topic      @relation(fields: [topicId], references: [id])
+  companyIds       String[]   @db.ObjectId
+  companies        Company[]  @relation(fields: [companyIds], references: [id])
+  solvedBy         Solved[]
+}
+
+// many-to-many with Problem
+model Company {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  name       String    @unique
+  problemIds String[]  @db.ObjectId
+  problems   Problem[] @relation(fields: [problemIds], references: [id])
+}
+
+// a user marking a problem as solved (User <-> Problem many-to-many)
+model Solved {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt DateTime @default(now())
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId String   @db.ObjectId
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+}
+
+// mock interview booking
+model Booking {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  date          DateTime
+  timeSlot      String
+  level         String
+  notes         String        @default("")
+  status        BookingStatus @default(PENDING)
+  feedback      String?
+  createdAt     DateTime      @default(now())
+  userId        String        @db.ObjectId
+  user          User          @relation("UserBookings", fields: [userId], references: [id], onDelete: Cascade)
+  interviewerId String?       @db.ObjectId
+  interviewer   User?         @relation("InterviewerBookings", fields: [interviewerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  topicId       String        @db.ObjectId
+  topic         Topic         @relation(fields: [topicId], references: [id])
+}
