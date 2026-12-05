@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PrepTrack ERD</title>
+<style>
+  body { margin: 0; background: #f8fafc; font-family: Segoe UI, Arial, sans-serif; }
+  .wrap { position: relative; width: 1400px; height: 900px; }
+  h1 { position: absolute; left: 40px; top: 18px; margin: 0; font-size: 26px; color: #312e81; }
+  .sub { position: absolute; left: 40px; top: 56px; color: #64748b; font-size: 14px; }
+  .t { position: absolute; width: 270px; background: #fff; border: 2px solid #4f46e5; border-radius: 10px; overflow: hidden; font-size: 13px; }
+  .t h2 { margin: 0; padding: 8px 12px; background: #4f46e5; color: #fff; font-size: 16px; }
+  .t div { padding: 3px 12px; border-top: 1px solid #eef2ff; display: flex; justify-content: space-between; }
+  .t span { color: #64748b; font-family: Consolas, monospace; font-size: 12px; }
+  .pk { font-weight: bold; }
+  .fk { color: #b45309; }
+  .enum { border-color: #059669; width: 200px; }
+  .enum h2 { background: #059669; }
+  .type { border-color: #94a3b8; border-style: dashed; width: 220px; }
+  .type h2 { background: #94a3b8; }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { font-size: 13px; fill: #312e81; font-weight: bold; }
+  .legend { position: absolute; left: 40px; bottom: 20px; font-size: 13px; color: #475569; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PrepTrack — Entity Relationship Diagram</h1>
+  <p class="sub">MongoDB + Prisma · 6 models · PK = primary key, FK = foreign key (ObjectId)</p>
+
+  <svg width="1400" height="900">
+    <g stroke="#312e81" stroke-width="2" fill="none">
+      <!-- User - Solved -->
+      <line x1="310" y1="240" x2="510" y2="240" />
+      <!-- Solved - Problem -->
+      <line x1="780" y1="240" x2="900" y2="240" />
+      <!-- Topic - Problem -->
+      <line x1="1040" y1="555" x2="1040" y2="470" />
+      <!-- Problem - Company -->
+      <line x1="1170" y1="200" x2="1250" y2="200" />
+      <!-- User - Booking (owner) -->
+      <line x1="180" y1="285" x2="180" y2="520" />
+      <!-- User - Booking (interviewer) -->
+      <polyline points="313,270 340,270 340,560 313,560" />
+      <!-- Booking - Topic -->
+      <line x1="310" y1="690" x2="900" y2="690" />
+    </g>
+    <text class="lbl" x="350" y="230">1 — N</text>
+    <text class="lbl" x="800" y="230">N — 1</text>
+    <text class="lbl" x="1050" y="520">1 — N (Topic has many Problems)</text>
+    <text class="lbl" x="1180" y="190">N — M</text>
+    <text class="lbl" x="60" y="460">1 — N (owner)</text>
+    <text class="lbl" x="350" y="470">1 — N (interviewer, optional)</text>
+    <text class="lbl" x="520" y="680">N — 1</text>
+    <text class="lbl" x="480" y="340">User ↔ Problem is many-to-many through Solved</text>
+  </svg>
+
+  <div class="t" style="left:40px; top:100px;">
+    <h2>User</h2>
+    <div class="pk">id <span>ObjectId PK</span></div>
+    <div>name <span>String</span></div>
+    <div>email <span>String @unique</span></div>
+    <div>password <span>String (bcrypt hash)</span></div>
+    <div>role <span>Role</span></div>
+    <div>createdAt <span>DateTime</span></div>
+  </div>
+
+  <div class="t" style="left:510px; top:150px;">
+    <h2>Solved</h2>
+    <div class="pk">id <span>ObjectId PK</span></div>
+    <div class="fk">userId <span>FK → User</span></div>
+    <div class="fk">problemId <span>FK → Problem</span></div>
+    <div>createdAt <span>DateTime</span></div>
+    <div>@@unique <span>[userId, problemId]</span></div>
+  </div>
+
+  <div class="t" style="left:900px; top:100px;">
+    <h2>Problem</h2>
+    <div class="pk">id <span>ObjectId PK</span></div>
+    <div>slug <span>String @unique</span></div>
+    <div>title <span>String</span></div>
+    <div>difficulty <span>Difficulty</span></div>
+    <div>summary <span>String</span></div>
+    <div>description <span>String</span></div>
+    <div>examples <span>Example[]</span></div>
+    <div>constraints <span>String[]</span></div>
+    <div>hints <span>String[]</span></div>
+    <div>estimatedMinutes <span>Int</span></div>
+    <div class="fk">topicId <span>FK → Topic</span></div>
+    <div class="fk">companyIds <span>ObjectId[] → Company</span></div>
+  </div>
+
+  <div class="t" style="left:1250px; top:130px; width:140px;">
+    <h2>Company</h2>
+    <div class="pk">id <span>PK</span></div>
+    <div>name <span>@unique</span></div>
+    <div class="fk">problemIds <span>[]</span></div>
+  </div>
+
+  <div class="t" style="left:900px; top:555px;">
+    <h2>Topic</h2>
+    <div class="pk">id <span>ObjectId PK</span></div>
+    <div>slug <span>String @unique</span></div>
+    <div>name <span>String</span></div>
+    <div>description <span>String</span></div>
+    <div>icon <span>String</span></div>
+  </div>
+
+  <div class="t" style="left:40px; top:520px;">
+    <h2>Booking</h2>
+    <div class="pk">id <span>ObjectId PK</span></div>
+    <div>date <span>DateTime</span></div>
+    <div>timeSlot <span>String</span></div>
+    <div>level <span>String</span></div>
+    <div>notes <span>String</span></div>
+    <div>status <span>BookingStatus</span></div>
+    <div>feedback <span>String?</span></div>
+    <div class="fk">userId <span>FK → User (owner)</span></div>
+    <div class="fk">interviewerId <span>FK → User?</span></div>
+    <div class="fk">topicId <span>FK → Topic</span></div>
+  </div>
+
+  <div class="t enum" style="left:560px; top:400px;">
+    <h2>enum Role</h2>
+    <div>USER · ADMIN · INTERVIEWER</div>
+  </div>
+  <div class="t enum" style="left:560px; top:480px;">
+    <h2>enum BookingStatus</h2>
+    <div>PENDING · CONFIRMED</div>
+    <div>COMPLETED · CANCELLED</div>
+  </div>
+  <div class="t enum" style="left:560px; top:740px;">
+    <h2>enum Difficulty</h2>
+    <div>Easy · Medium · Hard</div>
+  </div>
+  <div class="t type" style="left:1150px; top:720px;">
+    <h2>type Example (embedded)</h2>
+    <div>input <span>String</span></div>
+    <div>output <span>String</span></div>
+    <div>explanation <span>String?</span></div>
+  </div>
+
+  <p class="legend">One-to-many: User → Booking, Topic → Problem, Topic → Booking · Many-to-many: Problem ↔ Company, User ↔ Problem (through Solved)</p>
+</div>
+</body>
+</html>
