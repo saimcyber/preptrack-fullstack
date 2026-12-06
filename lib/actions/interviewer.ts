@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, isValidId } from "@/lib/session";
 
+// Saves the status and the feedback of an interview.
+// Only the interviewer who has this booking can do this.
 export async function updateInterview(bookingId: string, formData: FormData) {
   const user = await getSessionUser();
   if (!user) {
@@ -14,7 +16,6 @@ export async function updateInterview(bookingId: string, formData: FormData) {
     redirect("/forbidden");
   }
 
-  // only the interviewer assigned to this booking may change it
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
     select: { interviewerId: true, status: true },
@@ -23,12 +24,13 @@ export async function updateInterview(bookingId: string, formData: FormData) {
     redirect("/forbidden");
   }
 
-  // a cancelled booking cannot be changed any more
+  // Do not change a booking that the student cancelled.
   if (booking.status === "CANCELLED") return;
 
   const status = String(formData.get("status") ?? "");
   const feedback = String(formData.get("feedback") ?? "").trim();
 
+  // An interviewer can only set these two statuses.
   if (status !== "CONFIRMED" && status !== "COMPLETED") return;
   if (feedback.length > 500) return;
 

@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
+// The page for an interviewer.
+// It shows only the bookings that an admin gave to this interviewer.
 export default async function InterviewerPage() {
   const user = await getSessionUser();
   if (!user) {
@@ -24,7 +26,7 @@ export default async function InterviewerPage() {
     redirect("/forbidden");
   }
 
-  // only the bookings assigned to this interviewer
+  // Only the bookings of this interviewer.
   const bookings = await prisma.booking.findMany({
     where: { interviewerId: user.id },
     orderBy: { date: "asc" },
@@ -55,7 +57,7 @@ export default async function InterviewerPage() {
             Your interviews
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-600">
-            The mock interviews assigned to you. Confirm them and leave feedback when you are done.
+            These are your mock interviews. Confirm each interview. Write feedback when the interview is complete.
           </p>
         </div>
       </section>
@@ -68,8 +70,8 @@ export default async function InterviewerPage() {
 
         {bookings.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-            <p className="font-semibold text-slate-900">No interviews assigned yet</p>
-            <p className="mt-2 text-sm text-slate-500">An admin will assign bookings to you.</p>
+            <p className="font-semibold text-slate-900">You have no interviews yet</p>
+            <p className="mt-2 text-sm text-slate-500">An admin gives bookings to you.</p>
           </div>
         ) : (
           <div className="mt-8 space-y-4">

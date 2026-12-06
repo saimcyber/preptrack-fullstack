@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: "Details of your mock interview booking.",
 };
 
+// The page of one booking.
+// Only the owner of the booking and an admin can see it.
 export default async function BookingDetailPage({ params }: PageProps<"/dashboard/bookings/[id]">) {
   const { id } = await params;
 
@@ -20,7 +22,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/dashboar
     redirect("/login?callbackUrl=/dashboard/bookings/" + id);
   }
 
-  // a bad id would make Prisma throw, so show 404 first
+  // A bad id makes Prisma fail, so show the "not found" page first.
   if (!isValidId(id)) {
     notFound();
   }
@@ -45,7 +47,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/dashboar
     notFound();
   }
 
-  // someone else's booking looks the same as a booking that does not exist
+  // The booking of another user shows the same page as a booking that does not exist.
   if (booking.userId !== user.id && user.role !== "ADMIN") {
     notFound();
   }

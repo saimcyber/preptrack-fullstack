@@ -10,11 +10,12 @@ export const metadata: Metadata = {
 };
 
 const expectations = [
-  "45 minutes on a video call",
-  "One or two problems from your chosen topic",
-  "Feedback on your approach and communication afterwards",
+  "A video call of 45 minutes",
+  "One or two problems from the topic that you select",
+  "Feedback from the interviewer after the call",
 ];
 
+// The page to book a mock interview. A user must log in to see it.
 export default async function MockInterviewPage() {
   const user = await getSessionUser();
   if (!user) {
@@ -37,7 +38,7 @@ export default async function MockInterviewPage() {
             Book a practice interview
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-600">
-            Pick a date, a time and a topic. Practise thinking out loud before the real thing.
+            Select a date, a time and a topic. Practice how to explain your thinking before a real interview.
           </p>
         </div>
       </section>

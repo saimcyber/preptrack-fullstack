@@ -1,3 +1,4 @@
+// Shows gray boxes while the dashboard loads.
 export default function Loading() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">

@@ -22,7 +22,8 @@ export default async function ProblemsPage({ searchParams }: PageProps<"/problem
     orderBy: { name: "asc" },
   });
 
-  // slugs of the problems the logged in user solved (empty when logged out)
+  // Get the slugs of the problems that the logged-in user solved.
+  // If nobody is logged in, the list is empty.
   const user = await getSessionUser();
   let solvedSlugs: string[] = [];
   if (user) {

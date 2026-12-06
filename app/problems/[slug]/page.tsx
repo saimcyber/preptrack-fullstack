@@ -34,7 +34,7 @@ export default async function ProblemDetailPage({ params }: PageProps<"/problems
     notFound();
   }
 
-  // has the logged in user solved this problem?
+  // Check if the logged-in user solved this problem.
   const user = await getSessionUser();
   let solved = false;
   if (user) {

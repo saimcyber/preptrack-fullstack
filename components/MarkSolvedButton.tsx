@@ -9,7 +9,8 @@ interface MarkSolvedButtonProps {
   solved: boolean;
 }
 
-// inner component so useFormStatus can read the state of the parent form
+// The submit button. It must be inside the form, so that it can
+// know when the form is sending data. Then it shows "Saving...".
 function SubmitButton({ solved }: { solved: boolean }) {
   const { pending } = useFormStatus();
 
@@ -28,6 +29,8 @@ function SubmitButton({ solved }: { solved: boolean }) {
   );
 }
 
+// A button on the problem page. It marks the problem as solved,
+// or it removes the mark. The data is saved in the database.
 export default function MarkSolvedButton({ problemId, slug, solved }: MarkSolvedButtonProps) {
   return (
     <form action={toggleSolved.bind(null, problemId, slug)}>

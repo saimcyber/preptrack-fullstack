@@ -16,10 +16,13 @@ const initialState: BookingFormState = { error: "", fieldErrors: {}, values: {} 
 const inputClass =
   "w-full rounded-xl border bg-white px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
+// The form to book a mock interview.
+// The topics come from the database. The name and email are for display only.
 export default function InterviewForm({ topics, userName, userEmail }: InterviewFormProps) {
   const [state, formAction, pending] = useActionState(createBooking, initialState);
   const [notesLength, setNotesLength] = useState(0);
 
+  // Gives a red border to a field that has an error.
   function borderClass(field: string) {
     return state.fieldErrors[field] ? "border-rose-300" : "border-slate-200";
   }
@@ -127,7 +130,7 @@ export default function InterviewForm({ topics, userName, userEmail }: Interview
         disabled={pending}
         className="w-full rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-50 sm:w-auto"
       >
-        {pending ? "Booking..." : "Book interview"}
+        {pending ? "Saving..." : "Book interview"}
       </button>
     </form>
   );

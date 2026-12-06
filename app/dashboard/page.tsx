@@ -17,18 +17,20 @@ export const metadata: Metadata = {
   description: "See your solved problems, progress by topic and your mock interview bookings.",
 };
 
+// The dashboard of the logged-in user.
+// It shows the solved problems, the progress and the bookings of this user.
 export default async function DashboardPage() {
   const user = await getSessionUser();
   if (!user) {
     redirect("/login?callbackUrl=/dashboard");
   }
 
-  // every problem (only the fields needed for the numbers)
+  // All problems. Only the fields that we need to count are selected.
   const allProblems = await prisma.problem.findMany({
     select: { id: true, difficulty: true, topic: { select: { slug: true, name: true } } },
   });
 
-  // the problems this user solved, newest first
+  // The problems that this user solved. The newest are first.
   const solvedRows = await prisma.solved.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
@@ -37,7 +39,7 @@ export default async function DashboardPage() {
   const solvedProblems = solvedRows.map((row) => row.problem);
   const solvedIds = solvedProblems.map((p) => p.id);
 
-  // only this user's own bookings
+  // Only the bookings of this user.
   const bookings = await prisma.booking.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
@@ -53,14 +55,16 @@ export default async function DashboardPage() {
   const total = allProblems.length;
   const percent = total > 0 ? Math.round((solvedProblems.length / total) * 100) : 0;
 
+  // Counts all problems with this difficulty.
   function totalByDifficulty(difficulty: string) {
     return allProblems.filter((p) => p.difficulty === difficulty).length;
   }
+  // Counts the solved problems with this difficulty.
   function solvedByDifficulty(difficulty: string) {
     return solvedProblems.filter((p) => p.difficulty === difficulty).length;
   }
 
-  // one entry for each topic: how many problems it has and how many are solved
+  // For each topic: the number of problems and the number of solved problems.
   const topicStats: { slug: string; name: string; total: number; solved: number }[] = [];
   for (const problem of allProblems) {
     let stat = topicStats.find((t) => t.slug === problem.topic.slug);
@@ -84,7 +88,7 @@ export default async function DashboardPage() {
             Welcome back, {user.name}
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-600">
-            Your solved problems and your mock interviews, all in one place.
+            See your solved problems and your mock interviews in one place.
           </p>
         </div>
       </section>
@@ -144,7 +148,7 @@ export default async function DashboardPage() {
         {solvedProblems.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <p className="font-semibold text-slate-900">No problems solved yet</p>
-            <p className="mt-2 text-sm text-slate-500">Open a problem and click &quot;Mark as solved&quot;.</p>
+            <p className="mt-2 text-sm text-slate-500">Open a problem. Then click &quot;Mark as solved&quot;.</p>
             <Button href="/problems" className="mt-5">
               Browse problems
             </Button>
