@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import InterviewForm from "@/components/InterviewForm";
+import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Mock Interview",
@@ -12,7 +15,17 @@ const expectations = [
   "Feedback on your approach and communication afterwards",
 ];
 
-export default function MockInterviewPage() {
+export default async function MockInterviewPage() {
+  const user = await getSessionUser();
+  if (!user) {
+    redirect("/login?callbackUrl=/mock-interview");
+  }
+
+  const topics = await prisma.topic.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+
   return (
     <>
       <section className="bg-grid border-b border-slate-200">
@@ -43,7 +56,7 @@ export default function MockInterviewPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <InterviewForm />
+          <InterviewForm topics={topics} userName={user.name} userEmail={user.email} />
         </div>
       </section>
     </>
