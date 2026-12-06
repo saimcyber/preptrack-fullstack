@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ProblemExplorer from "@/components/ProblemExplorer";
 import { prisma } from "@/lib/prisma";
 import { problemCardSelect } from "@/lib/problems";
+import { getSessionUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Problems",
@@ -20,6 +21,17 @@ export default async function ProblemsPage({ searchParams }: PageProps<"/problem
     select: { slug: true, name: true },
     orderBy: { name: "asc" },
   });
+
+  // slugs of the problems the logged in user solved (empty when logged out)
+  const user = await getSessionUser();
+  let solvedSlugs: string[] = [];
+  if (user) {
+    const solvedRows = await prisma.solved.findMany({
+      where: { userId: user.id },
+      select: { problem: { select: { slug: true } } },
+    });
+    solvedSlugs = solvedRows.map((row) => row.problem.slug);
+  }
 
   // ignore topics that do not exist, like ?topic=abc
   const topicExists = topics.some((t) => t.slug === topic);
@@ -43,7 +55,13 @@ export default async function ProblemsPage({ searchParams }: PageProps<"/problem
       </section>
 
       {/* key makes the explorer reset when the topic in the URL changes */}
-      <ProblemExplorer key={initialTopic} problems={problems} topics={topics} initialTopic={initialTopic} />
+      <ProblemExplorer
+        key={initialTopic}
+        problems={problems}
+        topics={topics}
+        initialTopic={initialTopic}
+        solvedSlugs={solvedSlugs}
+      />
     </>
   );
 }

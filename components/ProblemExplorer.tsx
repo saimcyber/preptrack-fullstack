@@ -5,13 +5,13 @@ import Button from "./Button";
 import FilterSelect from "./FilterSelect";
 import ProblemCard from "./ProblemCard";
 import SearchBar from "./SearchBar";
-import { useProgress } from "./ProgressProvider";
 import { ProblemCardData } from "@/types";
 
 interface ProblemExplorerProps {
   problems: ProblemCardData[];
   topics: { slug: string; name: string }[];
   initialTopic?: string;
+  solvedSlugs: string[];
 }
 
 const difficulties = ["Easy", "Medium", "Hard"];
@@ -32,8 +32,12 @@ const sortOptions = [
 // used to sort by difficulty
 const difficultyRank = { Easy: 1, Medium: 2, Hard: 3 };
 
-export default function ProblemExplorer({ problems, topics, initialTopic = "all" }: ProblemExplorerProps) {
-  const { isSolved } = useProgress();
+export default function ProblemExplorer({
+  problems,
+  topics,
+  initialTopic = "all",
+  solvedSlugs,
+}: ProblemExplorerProps) {
   const [search, setSearch] = useState("");
   const [topic, setTopic] = useState(initialTopic);
   const [difficulty, setDifficulty] = useState("all");
@@ -103,7 +107,7 @@ export default function ProblemExplorer({ problems, topics, initialTopic = "all"
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((problem) => (
-            <ProblemCard key={problem.slug} problem={problem} solved={isSolved(problem.slug)} />
+            <ProblemCard key={problem.slug} problem={problem} solved={solvedSlugs.includes(problem.slug)} />
           ))}
         </div>
       )}

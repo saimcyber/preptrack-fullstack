@@ -7,6 +7,7 @@ import MarkSolvedButton from "@/components/MarkSolvedButton";
 import ProblemCard from "@/components/ProblemCard";
 import { prisma } from "@/lib/prisma";
 import { problemCardSelect } from "@/lib/problems";
+import { getSessionUser } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/problems/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -31,6 +32,16 @@ export default async function ProblemDetailPage({ params }: PageProps<"/problems
   // unknown slug shows the 404 page
   if (!problem) {
     notFound();
+  }
+
+  // has the logged in user solved this problem?
+  const user = await getSessionUser();
+  let solved = false;
+  if (user) {
+    const row = await prisma.solved.findUnique({
+      where: { userId_problemId: { userId: user.id, problemId: problem.id } },
+    });
+    solved = row !== null;
   }
 
   const related = await prisma.problem.findMany({
@@ -59,8 +70,11 @@ export default async function ProblemDetailPage({ params }: PageProps<"/problems
             ))}
           </div>
           <div className="mt-6">
-            {/* mark solved button */}
-            <MarkSolvedButton problemId={problem.slug} />
+            {user ? (
+              <MarkSolvedButton problemId={problem.id} slug={problem.slug} solved={solved} />
+            ) : (
+              <Button href={`/login?callbackUrl=/problems/${problem.slug}`}>Log in to track progress</Button>
+            )}
           </div>
         </div>
       </section>
